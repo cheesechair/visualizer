@@ -5,9 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>visualizer!</title>
     <style>
+        @font-face {
+            font-family: augie;
+            src: url(augiepixel.ttf);
+        }
+
+        * {
+            font-family: augie;
+            font-size: 1.2em;
+        }
+
         body {
             margin:0;
             height: 100vh;
+            font-family: augie;
+            background-color: black;
         }
 
         #buttons {
@@ -20,21 +32,39 @@
             width:100vw;
             height:100vh;
         }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        #custom, button {
+            border: 5px solid #ff1aff;
+            display: inline-block;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 20px;
+            background-color: #ffb3ff;
+        }
     </style>
 </head>
 <body>
+    <p style="position: fixed;top:5px;right:5px;color:white">font by augie of <a href="https://jamegam.hackclub.com">jame gam!!</a></p>
     <div id="buttons">
         <input type="file" id="file" accept="audio/*">
-        <audio id="audio" controls></audio>
+        <label for="file" id="custom">upload</label>
+        <audio id="audio"></audio>
+        <br>
+        <button id="play" onclick="togglePlay()">play</button>
     </div>
     
-    <canvas id="canvas" width="1920" height="1080"></canvas>
+    <canvas id="canvas"></canvas>
 
     <script>
         const file = document.getElementById("file"); // file uploader
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
         const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+        const playButton = document.getElementById("play");
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
 
@@ -49,6 +79,7 @@
         let data; // frequency data
         let startX;
         let startY;
+        let isPlaying = false;
 
         audio.onplay = () => { // upon playing the song
             if (!audioCtx) { // make sure everything is only initialized once
@@ -117,7 +148,20 @@
                 startY = canvas.height - height * 2;
             }
             requestAnimationFrame(draw);
-        }
+        };
+
+        function togglePlay(){
+            console.log(audio.duration);
+            if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+                playButton.innerHTML = "play";
+            } else {
+                audio.play();
+                isPlaying = true;
+                playButton.innerHTML = "pause";
+            };
+        };
     </script>
 </body>
 </html>
