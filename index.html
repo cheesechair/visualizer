@@ -10,10 +10,6 @@
             src: url(augiepixel.ttf);
         }
 
-        a {
-            color:white;
-        }
-
         * {
             font-family: augie;
             font-size: 1.2em;
@@ -39,6 +35,10 @@
 
         input[type="file"] {
             display: none;
+        }
+
+        a {
+            color:white;
         }
 
         #custom, button {
@@ -96,7 +96,7 @@
                 analyzer.connect(audioCtx.destination); // send to your speakers
 
                 analyzer.fftSize = 512; // scary fast fourier transform, the math that lets this happen
-                fftSize: analyzer.smoothingTimeConstant = 0.25;
+                fftSize: analyzer.smoothingTimeConstant = 0.9;
                 data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
                 console.log(data);
                 draw();
@@ -116,17 +116,17 @@
             for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
                 
                 
-                const height = data[i] * 2;
+                const height = data[i] / 300 * window.innerHeight;
 
-                ctx.fillStyle = `hsl(300, 100%, ${height / 600 * 100}%)`;
-                ctx.strokeStyle = `hsl(300, 100%, ${height / 600 * 100}%)`;
+                ctx.fillStyle = `hsl(300, 100%, ${height / window.innerHeight * 100}%)`;
+                ctx.strokeStyle = `hsl(300, 100%, ${height / window.innerHeight * 100}%)`;
                 ctx.beginPath();
                 if (i != 0){
                     ctx.moveTo(startX, startY);
                 } else {
                     ctx.moveTo(0, canvas.height - height);
                 }
-                ctx.lineTo(i * barWidth + barWidth / 2, canvas.height - height * 2);
+                ctx.lineTo(i * barWidth + barWidth / 2, canvas.height - height);
                 ctx.lineTo(i * barWidth + barWidth / 2, canvas.height);
                 if (i != 0){
                     ctx.lineTo(startX, canvas.height)
@@ -149,7 +149,7 @@
                 ); // create one bar!
                 */
                 startX = i * barWidth + barWidth / 2;
-                startY = canvas.height - height * 2;
+                startY = canvas.height - height;
             }
             requestAnimationFrame(draw);
         };
