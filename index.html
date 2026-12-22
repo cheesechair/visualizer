@@ -4,17 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>visualizer!</title>
+    <style>
+        body {
+            margin:0;
+            height: 100vh;
+        }
+
+        #buttons {
+            position:absolute;
+            top:0;
+            left:0;
+        }
+
+        #canvas {
+            width:100vw;
+            height:100vh;
+        }
+    </style>
 </head>
 <body>
-    <input type="file" id="file" accept="audio/*">
-    <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
+    <div id="buttons">
+        <input type="file" id="file" accept="audio/*">
+        <audio id="audio" controls></audio>
+    </div>
+    
+    <canvas id="canvas" width="1920" height="1080"></canvas>
 
     <script>
         const file = document.getElementById("file"); // file uploader
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
         const ctx = canvas.getContext("2d"); // allows us to draw to the canvas
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
 
         file.onchange = () => { // makes the function run whenever you upload a file
             if (!file.files.length) return; // only run if a file was selected
@@ -25,6 +47,8 @@
         let audioCtx; // lets us interact with the browser's audio
         let analyzer; // the audio analyzer!
         let data; // frequency data
+        let startX;
+        let startY;
 
         audio.onplay = () => { // upon playing the song
             if (!audioCtx) { // make sure everything is only initialized once
@@ -36,10 +60,10 @@
                 source.connect(analyzer); // connect analyzer to the audio 
                 analyzer.connect(audioCtx.destination); // send to your speakers
 
-                analyzer.fftSize = 64; // scary fast fourier transform, the math that lets this happen
+                analyzer.fftSize = 512; // scary fast fourier transform, the math that lets this happen
                 fftSize: analyzer.smoothingTimeConstant = 0.25;
                 data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
-
+                console.log(data);
                 draw();
             }
 
@@ -48,6 +72,7 @@
 
         function draw() { // define a function called 'draw'
             analyzer.getByteFrequencyData(data);
+            console.log(analyzer.getByteFrequencyData(data));
 
             ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
 
@@ -57,14 +82,39 @@
                 
                 
                 const height = data[i];
-                ctx.fillStyle = `hsl(300, 100%, ${height / 300 * 100}%)`;
 
+                ctx.fillStyle = `hsl(300, 100%, ${height / 300 * 100}%)`;
+                ctx.strokeStyle = `hsl(300, 100%, ${height / 300 * 100}%)`;
+                ctx.beginPath();
+                if (i != 0){
+                    ctx.moveTo(startX, startY);
+                } else {
+                    ctx.moveTo(0, canvas.height - height);
+                }
+                ctx.lineTo(i * barWidth + barWidth / 2, canvas.height - height * 2);
+                ctx.lineTo(i * barWidth + barWidth / 2, canvas.height);
+                if (i != 0){
+                    ctx.lineTo(startX, canvas.height)
+                } else {
+                    ctx.lineTo(0, canvas.height)
+                }
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fill();
+
+                
+
+                
+                /*
                 ctx.fillRect(
                     i * barWidth,
                     canvas.height - height,
                     barWidth,
                     height
                 ); // create one bar!
+                */
+                startX = i * barWidth + barWidth / 2;
+                startY = canvas.height - height * 2;
             }
             requestAnimationFrame(draw);
         }
