@@ -116,10 +116,10 @@
             for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
                 
                 
-                const height = data[i];
+                const height = data[i] * 2;
 
-                ctx.fillStyle = `hsl(300, 100%, ${height / 300 * 100}%)`;
-                ctx.strokeStyle = `hsl(300, 100%, ${height / 300 * 100}%)`;
+                ctx.fillStyle = `hsl(300, 100%, ${height / 600 * 100}%)`;
+                ctx.strokeStyle = `hsl(300, 100%, ${height / 600 * 100}%)`;
                 ctx.beginPath();
                 if (i != 0){
                     ctx.moveTo(startX, startY);
